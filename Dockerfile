@@ -19,16 +19,8 @@ COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# Next.js inlines NEXT_PUBLIC_* vars into the client bundle at build time, not
-# at container runtime — must arrive as a build ARG (wired from docker-
-# compose's build.args / the GitHub Actions build-push-action step), not just
-# the runner stage's `environment:` block in docker-compose.yml.
-ARG NEXT_PUBLIC_EMAILJS_SERVICE_ID
-ARG NEXT_PUBLIC_EMAILJS_TEMPLATE_ID
-ARG NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
-ENV NEXT_PUBLIC_EMAILJS_SERVICE_ID=$NEXT_PUBLIC_EMAILJS_SERVICE_ID \
-    NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=$NEXT_PUBLIC_EMAILJS_TEMPLATE_ID \
-    NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=$NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
+# No config is baked into this image: the EmailJS IDs (and anything else) are
+# read from the server's .env at container runtime via /api/config/emailjs.
 
 RUN npm run build
 

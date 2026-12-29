@@ -124,12 +124,20 @@ const useContactForm = () => {
         message: data.message,
       };
 
-      await emailjs.send(
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID!,
-        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID!,
-        templateParams,
-        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY!
-      );
+      // Fetched at submit time from the server's runtime env (see
+      // app/api/config/emailjs/route.ts) instead of being baked in at build.
+      const configRes = await fetch("/api/config/emailjs", { cache: "no-store" });
+      if (!configRes.ok) throw new Error(`EmailJS config request failed: ${configRes.status}`);
+      const { serviceId, templateId, publicKey } = (await configRes.json()) as {
+        serviceId: string | null;
+        templateId: string | null;
+        publicKey: string | null;
+      };
+      if (!serviceId || !templateId || !publicKey) {
+        throw new Error("EmailJS is not configured on the server");
+      }
+
+      await emailjs.send(serviceId, templateId, templateParams, publicKey);
 
       setSubmitStatus("success");
       reset();

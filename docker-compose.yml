@@ -9,13 +9,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      args:
-        # NEXT_PUBLIC_* must be a build arg — see the Dockerfile note. Only
-        # takes effect on `docker compose build`; the real production image
-        # comes from GitHub Actions, which this service only ever pulls.
-        NEXT_PUBLIC_EMAILJS_SERVICE_ID: ${NEXT_PUBLIC_EMAILJS_SERVICE_ID:-}
-        NEXT_PUBLIC_EMAILJS_TEMPLATE_ID: ${NEXT_PUBLIC_EMAILJS_TEMPLATE_ID:-}
-        NEXT_PUBLIC_EMAILJS_PUBLIC_KEY: ${NEXT_PUBLIC_EMAILJS_PUBLIC_KEY:-}
+      # No build args: the image carries no config.
     container_name: spinter-workshop-landing
     restart: unless-stopped
     # No host port published on purpose — only the shared reverse-proxy stack
@@ -26,6 +20,13 @@ services:
     environment:
       NODE_ENV: production
       TZ: Asia/Bangkok
+      # EmailJS public IDs for the contact form, served to the browser at
+      # runtime by app/api/config/emailjs/route.ts. Falls back to the old
+      # NEXT_PUBLIC_* names so a server .env that hasn't been renamed yet keeps
+      # working; drop the fallbacks once it uses the new names.
+      EMAILJS_SERVICE_ID: ${EMAILJS_SERVICE_ID:-${NEXT_PUBLIC_EMAILJS_SERVICE_ID:-}}
+      EMAILJS_TEMPLATE_ID: ${EMAILJS_TEMPLATE_ID:-${NEXT_PUBLIC_EMAILJS_TEMPLATE_ID:-}}
+      EMAILJS_PUBLIC_KEY: ${EMAILJS_PUBLIC_KEY:-${NEXT_PUBLIC_EMAILJS_PUBLIC_KEY:-}}
     networks:
       - shared-proxy
 
